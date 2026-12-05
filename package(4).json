@@ -1,0 +1,12 @@
+{
+  "name": "literary-bridge",
+  "version": "0.4.0",
+  "private": true,
+  "description": "文桥 Literary Bridge —— 中英双向跨文化理解平台（知乎黑客松 S3 参赛项目 v0.4）",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

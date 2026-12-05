@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文桥 Literary Bridge</title>
+<style>
+  :root{
+    --bg:#f6f1e7; --card:#fffdf7; --ink:#2a241f; --muted:#837663;
+    --line:#e6dbc6; --accent:#b4432f; --teal:#2f6f6a;
+    --ok:#3a7d44; --mid:#c07f1f; --low:#b4432f; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.65}
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 20px 60px}
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  h1{font-size:24px;margin:0;letter-spacing:1px}
+  h1 small{font-size:14px;color:var(--muted);font-weight:400}
+  .tagline{color:var(--muted);font-size:13px;margin:6px 0 0}
+  .badge{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+  .badge.demo{color:#8a5a10;background:#f7ecd7;border-color:#e8d5ae}
+  .badge.live{color:#2c5e33;background:#e4efe2;border-color:#cfe3cb}
+  .grid{display:grid;grid-template-columns:420px 1fr;gap:22px;margin-top:20px}
+  @media(max-width:920px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 18px;margin-top:14px}
+  .panel{margin-top:0}
+  .label{font-size:12px;color:var(--muted);letter-spacing:2px;margin-bottom:2px}
+  .sub{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+  textarea{width:100%;min-height:120px;margin-top:8px;padding:12px;border:1px solid var(--line);
+    border-radius:10px;background:#fff;font-size:15px;resize:vertical;color:var(--ink);
+    font-family:Georgia,"Songti SC","SimSun",serif}
+  textarea:focus{outline:2px solid #e5c9b3}
+  .row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  select{padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;
+    font-size:14px;color:var(--ink)}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:10px;
+    padding:11px 24px;font-size:15px;cursor:pointer}
+  .btn:disabled{opacity:.55;cursor:default}
+  .count{color:var(--muted);font-size:12px;margin-left:auto}
+  .fine2{color:var(--muted);font-size:11.5px;margin:10px 0 0}
+  .placeholder{color:var(--muted);text-align:center;padding:36px 10px}
+  .discover{margin-top:34px}
+  .discover h2{font-size:18px;margin:0}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px;margin-top:12px}
+  .case{margin-top:0;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
+  .case:hover{transform:translateY(-2px);border-color:var(--accent)}
+  .case .cat{font-size:11px;color:var(--teal);letter-spacing:1px}
+  .case h3{margin:6px 0 4px;font-size:15px;font-family:Georgia,"Songti SC",serif}
+  .case p{margin:0;font-size:12.5px;color:var(--muted)}
+  .case .dir{display:inline-block;margin-top:8px;font-size:11px;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+  .case .cta{color:var(--accent);font-size:12px;margin-left:8px}
+  .mod h2{font-size:16px;margin:0}
+  .mdesc{font-size:12px;color:var(--muted);margin:2px 0 12px}
+  .meta{color:var(--muted);font-size:12px;margin:0 0 8px}
+  .serif{font-family:Georgia,"Songti SC","SimSun",serif;font-size:16px}
+  .orig{font-size:17px;line-height:1.8}
+  .scene svg{width:100%;height:auto;display:block;border-radius:8px}
+  .scenecap{font-size:11px;color:var(--muted);margin-top:6px}
+  /* v0.4 文化信息损耗图 */
+  .lossmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:4px}
+  .lm-zone{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#faf6ec}
+  .lm-zone.zh-keep{background:#eef4ea;border-color:#cfe0c9}
+  .lm-zone.zh-weak{background:#f9f1de;border-color:#ead9ae}
+  .lm-zone.zh-hard{background:#f9e9e4;border-color:#e8c4b8}
+  .lm-head{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+  .lm-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .lm-dot.keep{background:var(--ok)}
+  .lm-dot.weak{background:var(--mid)}
+  .lm-dot.hard{background:var(--low)}
+  .lm-item{margin-top:8px}
+  .lm-item b{font-size:13px;font-weight:600}
+  .lm-item .pct{font-size:11px;color:var(--muted);margin-left:6px}
+  .lm-item .note{font-size:11.5px;color:var(--muted);margin-top:1px}
+  .lm-jump{display:inline-block;margin-top:10px;font-size:12px;color:var(--accent);
+    background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px;
+    cursor:pointer}
+  .lm-jump:hover{border-color:var(--accent)}
+  .lm-cap{font-size:11.5px;color:var(--muted);margin-top:10px}
+  .ce{border-top:1px dashed var(--line);padding:10px 0}
+  .ce:first-of-type{border-top:none;padding-top:2px}
+  .ce b{font-size:14px}
+  .imp{float:right;font-size:11px;padding:2px 9px;border-radius:999px}
+  .imp.high{color:#2c5e33;background:#e4efe2}
+  .imp.medium{color:#8a5a10;background:#f7ecd7}
+  .imp.low{color:#6f6252;background:#f0ece2}
+  .ce p{margin:6px 0 0;font-size:13.5px}
+  details.gap{margin-top:12px}
+  details.gap summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;
+    align-items:center;gap:10px}
+  details.gap summary::-webkit-details-marker{display:none}
+  .gap-quote{font-family:Georgia,"Songti SC",serif;font-size:15px;font-weight:700}
+  .gap-hint{color:var(--teal);font-size:12px;white-space:nowrap}
+  .gap-body{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+  .gap-body dt{font-size:12px;color:var(--muted);margin-top:8px}
+  .gap-body dd{margin:2px 0 0;font-size:14px}
+  .tag{font-size:12px;padding:2px 9px;border-radius:999px;margin-left:8px;white-space:nowrap}
+  .tag.ok{color:#2c5e33;background:#e4efe2}
+  .tag.mid{color:#8a5a10;background:#f7ecd7}
+  .tag.low{color:#8f2f1f;background:#f8e3dd}
+  .persp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:640px){.persp{grid-template-columns:1fr}}
+  .pblock{background:#f8f3e9;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .pblock h4{margin:0 0 6px;font-size:12px;color:var(--muted);font-weight:600}
+  .pblock p{margin:0;font-size:13.5px}
+  .pcap{font-size:11.5px;color:var(--muted);margin-top:10px}
+  .quizopt{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 12px;
+    border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;
+    font-size:14px;color:var(--ink);font-family:inherit}
+  .quizopt:hover{border-color:var(--accent)}
+  .quizopt.correct{border-color:var(--ok);background:#e4efe2}
+  .quizopt.wrong{border-color:var(--low);background:#f8e3dd}
+  .quizopt:disabled{cursor:default}
+  .verdict{margin-top:10px;font-weight:700;font-size:14px}
+  .verdict.ok{color:var(--ok)}
+  .verdict.no{color:var(--low)}
+  .qexp{margin-top:6px;font-size:13.5px}
+  .retry{margin-top:12px;border:1px solid var(--line);background:#fff;border-radius:8px;
+    padding:8px 14px;cursor:pointer;font-size:13px;color:var(--ink)}
+  .reply{background:#fbf5ea;border-color:#e8d5ae}
+  .reply .mdesc{color:#8a5a10}
+  .fine{font-size:12px;color:var(--muted);margin-top:14px}
+  footer{margin-top:30px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
+  .err{border-color:#e5b8ac;background:#fdf0ec;color:#8f2f1f}
+  .info{border-color:#e8d5ae;background:#fdf8ea;color:#6d5a2a}
+  .loading{color:var(--muted);animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>文桥 <small>Literary Bridge</small></h1>
+    <span id="badge" class="badge demo">…</span>
+  </header>
+  <p class="tagline" data-i18n="tagline"></p>
+
+  <div class="grid">
+    <section class="card panel">
+      <div class="label" data-i18n="yourTextTitle"></div>
+      <p class="sub" data-i18n="yourTextSub"></p>
+      <textarea id="input" maxlength="2000"></textarea>
+      <div class="row">
+        <select id="target">
+          <option value="auto" data-i18n="optAuto"></option>
+          <option value="zh" data-i18n="optZh"></option>
+          <option value="en" data-i18n="optEn"></option>
+        </select>
+        <button id="go" class="btn" data-i18n="startBtn"></button>
+        <span id="count" class="count">0 / 2000</span>
+      </div>
+      <p class="fine2" data-i18n="limitNote"></p>
+    </section>
+
+    <section>
+      <div id="result">
+        <div class="card placeholder" data-i18n="placeholderResult"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="discover">
+    <h2 data-i18n="discoverTitle"></h2>
+    <p class="sub" data-i18n="discoverSub"></p>
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <footer data-i18n="footer"></footer>
+</div>
+
+<script>
+var EX = [
+  {
+    id: 'yangguan', cat: 'poetry', dir: 'zh2en', target: 'en',
+    text: '劝君更尽一杯酒，西出阳关无故人。',
+    card: {
+      zh: { title: '劝君更尽一杯酒', intro: '唐代送别诗里的酒与远方，为什么英语读者读不出那份苍凉。' },
+      en: { title: 'One More Cup of Wine', intro: 'A Tang-dynasty farewell poem — and what the English translation leaves behind.' }
+    },
+    analysis: {
+      detected_language: 'zh', target_language: 'en',
+      source_attribution: 'Wang Wei, "Seeing Yuan Er Off on a Mission to Anxi" (Tang dynasty, public domain)',
+      translation: 'I urge you to drain one more cup of wine — west of Yang Pass, you will meet no old friends.',
+      components: [
+        { name: 'Literal information', survival: 95, note: 'The event and the place survive intact.' },
+        { name: 'Parting emotion', survival: 70, note: 'The feeling remains, though the gesture of urging weakens.' },
+        { name: 'Farewell wine custom', survival: 40, note: 'The ritual of a parting drink needs background knowledge to be felt.' },
+        { name: 'Allusion and geography', survival: 25, note: 'Yang Pass as the edge of the familiar world is nearly lost.' },
+        { name: 'Poetic restraint', survival: 30, note: 'The unspoken resonance gets spelled out and filled in.' }
+      ],
+      cultural_elements: [
+        { name: 'Yang Pass (阳关)', explanation: 'A frontier pass southwest of Dunhuang (today\'s Gansu) on the Silk Road. For Tang readers, leaving it meant leaving the Chinese world altogether.', importance: 'high' },
+        { name: 'Farewell wine (饯饮)', explanation: 'Tang travelers were seen off with a parting drink at pavilions or gates; the last cup carried what words could not say.', importance: 'medium' }
+      ],
+      untranslatables: [
+        {
+          quote: '阳关', literal: 'Yang Pass (a transliterated place name)',
+          why_hard: 'It is not just a toponym but an emotional coordinate: the last outpost before the unknown.',
+          cultural_background: 'Yang Pass stood southwest of Dunhuang on the Silk Road. "West of Yang Pass" meant beyond the border, where old companionship ended.',
+          loss: 'To an English reader the transliterated name is just an unfamiliar proper noun; the weight of stepping into a wholly foreign world disappears.',
+          how_to_explain: 'Render it as "the last frontier pass before the unknown" and explain that crossing it meant leaving the home world behind.',
+          evidence: '可靠'
+        },
+        {
+          quote: '更尽一杯酒', literal: 'drink one more cup of wine',
+          why_hard: 'English has no ritual verb for urging a farewell drink; the courtesy lives in Chinese parting customs.',
+          cultural_background: 'Seeing friends off with wine was standard in Tang times; "one more cup" folds reluctance into an everyday gesture.',
+          loss: 'Only the literal act survives; the ceremony of a last toast and its restrained depth are gone.',
+          how_to_explain: 'Explain it as a final toast at a farewell party — similar in form, heavier in emotional weight.',
+          evidence: '部分可靠'
+        }
+      ],
+      source_reader_view: 'A Chinese reader hears two friends at a frontier inn: the urged last cup says "this may be the last time we ever drink together" without ever saying goodbye.',
+      reader_view: 'An English reader sees a polite drink recommendation and a place name they do not recognize; a vast farewell may read like a simple travel note.',
+      reply_suggestion: null,
+      quiz: {
+        question: 'In the poem, why does the host urge one more cup of wine?',
+        options: ['It is a farewell custom: the last cup carries the reluctance to part', 'The guest is thirsty after a long journey', 'It celebrates the guest\'s promotion'],
+        correct_index: 0,
+        explanation: 'In Tang custom a parting drink was the ritual of farewell; "one more cup" expresses attachment without saying the word goodbye.'
+      }
+    }
+  },
+  {
+    id: 'neijuan', cat: 'society', dir: 'zh2en', target: 'en',
+    text: '这个行业太卷了，大家都在拼命加班，可谁也没有多赚到什么。',
+    card: {
+      zh: { title: '内卷', intro: '一个人类学术语如何变成一代人的自嘲，又为何在翻译中失真。' },
+      en: { title: 'Involution (内卷)', intro: 'How a Chinese buzzword captures a generation\'s exhaustion — and why "involution" misleads.' }
+    },
+    analysis: {
+      detected_language: 'zh', target_language: 'en',
+      source_attribution: 'Common Chinese workplace slang',
+      translation: 'This industry is a hopeless rat race — everyone works brutal overtime, yet nobody actually comes out ahead.',
+      components: [
+        { name: 'Core facts', survival: 90, note: 'Overtime and "no one gains" survive.' },
+        { name: 'Sense of competition', survival: 85, note: '"Rat race" conveys the zero-sum feel.' },
+        { name: 'Emotional tone', survival: 60, note: 'The tired, self-mocking undertone fades.' },
+        { name: 'Social context', survival: 30, note: 'The education-to-workplace system behind it stays invisible.' }
+      ],
+      cultural_elements: [
+        { name: 'Neijuan / involution', explanation: 'Originally an anthropology term (used by Clifford Geertz for agricultural involution), it became Chinese internet slang for escalating effort with no growing reward.', importance: 'high' },
+        { name: 'Overtime culture (加班文化)', explanation: 'In many Chinese industries long hours signal loyalty; the "996" schedule (9am-9pm, 6 days) became a symbol of the debate.', importance: 'medium' }
+      ],
+      untranslatables: [
+        {
+          quote: '卷 / 内卷', literal: 'involution',
+          why_hard: 'The academic term means "increasing complexity without growth"; the slang means a draining zero-sum treadmill — a false friend.',
+          cultural_background: 'Chinese netizens revived "involution" for competition where everyone works harder just to stay in place: exams, job hunts, overtime.',
+          loss: 'Translating it as "involution" either confuses readers or makes it sound like a scholarly concept; the weariness and dark humor vanish.',
+          how_to_explain: 'Say "a zero-sum rat race where everyone runs harder to stay in place" and note it reflects a generation\'s collective exhaustion.',
+          evidence: '部分可靠'
+        }
+      ],
+      source_reader_view: 'A Chinese reader hears weary irony: everyone knows the game is rigged, yet no one can afford to stop playing.',
+      reader_view: 'An English reader may picture ordinary overtime, missing the escalating-treadmill feel and the generations-wide anxiety behind the joke.',
+      reply_suggestion: null,
+      quiz: {
+        question: 'What does "太卷了" most likely express here?',
+        options: ['Exhaustion at escalating competition with no growing rewards', 'Excitement about rapid industry growth', 'Pride in the team\'s hard-working spirit'],
+        correct_index: 0,
+        explanation: 'The slang "卷" points to effort inflation: inputs rise while returns stay flat — hence the tired, self-mocking tone.'
+      }
+    }
+  },
+  {
+    id: 'gaitian', cat: 'social', dir: 'zh2en', target: 'en',
+    text: '今天聊得开心，改天请你吃饭，我请客！',
+    card: {
+      zh: { title: '改天请你吃饭', intro: '一句温暖的收尾客套，为何可能让外国朋友一直等那顿饭。' },
+      en: { title: '"Sometime" Dinner', intro: 'A warm Chinese closing line that an English speaker might take literally — and keep waiting.' }
+    },
+    analysis: {
+      detected_language: 'zh', target_language: 'en',
+      source_attribution: 'Everyday Chinese politeness',
+      translation: 'Great talking with you today — I\'ll treat you to dinner sometime. My treat!',
+      components: [
+        { name: 'Literal message', survival: 95, note: 'Dinner and "my treat" are intact.' },
+        { name: 'Warmth', survival: 55, note: 'Friendliness stays, but the ritual boundary blurs.' },
+        { name: 'Social code', survival: 15, note: 'The closing-gesture function of "someday" is invisible.' }
+      ],
+      cultural_elements: [
+        { name: 'Polite closings (客套)', explanation: 'Chinese conversation often ends warm gatherings with non-specific future offers ("改天"), understood as goodwill rather than scheduling.', importance: 'high' }
+      ],
+      untranslatables: [
+        {
+          quote: '改天', literal: 'someday / sometime',
+          why_hard: 'It is rarely a time promise; it is social lubricant that ends a talk warmly without committing.',
+          cultural_background: 'In Chinese small talk, "改天请你吃饭" closes a pleasant chat; both sides usually accept it may never happen. A concrete "明天怎么样" is the real invitation.',
+          loss: 'Translated literally, the English speaker may genuinely wait for an invitation that never comes.',
+          how_to_explain: 'Compare it to "we should grab a meal sometime" — English has the same polite non-plan; Chinese just uses it far more often as a fixed closing.',
+          evidence: '部分可靠'
+        }
+      ],
+      source_reader_view: 'A Chinese reader registers friendliness and closure; unless a date is set, no calendar event is created.',
+      reader_view: 'An English reader may hear a real invitation and start waiting — or wonder which day "someday" is.',
+      reply_suggestion: null,
+      quiz: {
+        question: 'After this line, what would a typical Chinese speaker assume?',
+        options: ['It was a warm closing, not a set appointment', 'Dinner is definitely happening this week', 'The speaker owes them an apology'],
+        correct_index: 0,
+        explanation: '"改天" signals goodwill rather than scheduling; a real invitation comes with a concrete time and place.'
+      }
+    }
+  },
+  {
+    id: 'jianghu', cat: 'society', dir: 'zh2en', target: 'en',
+    text: '人在江湖，身不由己。',
+    card: {
+      zh: { title: '人在江湖，身不由己', intro: '武侠世界的精神遗产，如何活在今天中国人的处世表达里。' },
+      en: { title: 'Jianghu', intro: 'A martial-arts legacy word that still shapes how Chinese people talk about life\'s constraints.' }
+    },
+    analysis: {
+      detected_language: 'zh', target_language: 'en',
+      source_attribution: 'A saying popularized by wuxia fiction',
+      translation: 'In the jianghu, one is never fully one\'s own master.',
+      components: [
+        { name: 'Literal meaning', survival: 80, note: 'The "not one\'s own master" logic survives.' },
+        { name: 'Resigned tone', survival: 65, note: 'The shrugging acceptance comes through partially.' },
+        { name: 'Martial-arts imagery', survival: 30, note: 'The wuxia world behind the word stays invisible.' }
+      ],
+      cultural_elements: [
+        { name: 'Jianghu (江湖)', explanation: 'Literally "rivers and lakes". In wuxia fiction it is the world of wanderers and swordsmen outside official society; in daily speech it stands for society\'s arena of unspoken rules.', importance: 'high' },
+        { name: 'Wuxia (武侠)', explanation: 'A Chinese genre of martial-arts heroes bound by honor codes; its values seep into everyday idioms about duty, loyalty and fate.', importance: 'medium' }
+      ],
+      untranslatables: [
+        {
+          quote: '江湖', literal: 'rivers and lakes (word-for-word)',
+          why_hard: 'The word carries a fictional universe and a social metaphor at once; no single English word covers both.',
+          cultural_background: 'From the Zhuangzi phrase to wuxia novels (Jin Yong and others), 江湖 became shorthand for a world with its own rules, loyalties and hazards.',
+          loss: 'A word-for-word rendering reads like geography; the social world of codes and debts disappears.',
+          how_to_explain: 'Explain it as "the world of wanderers and unspoken rules — part honor society, part gangland, now used for society at large".',
+          evidence: '部分可靠'
+        },
+        {
+          quote: '身不由己', literal: 'one\'s body is not one\'s own (word-for-word)',
+          why_hard: 'It compresses fatalism and social obligation into four characters; the idiom, not the words, carries the meaning.',
+          cultural_background: 'A set phrase for how roles, debts and relationships constrain choice — often said with a sigh, not despair.',
+          loss: 'A literal rendering sounds bizarre; the resigned, good-humored acceptance is lost.',
+          how_to_explain: 'Render it as "you can\'t always call your own shots" and note the tone is a resigned shrug rather than a tragedy.',
+          evidence: '部分可靠'
+        }
+      ],
+      source_reader_view: 'A Chinese reader hears a light sigh: roles and obligations sweep people along — acceptance with a sense of humor, not despair.',
+      reader_view: 'An English reader may hear plain fatalism, or think it is about swindlers, missing the wuxia tradition and the self-mocking stoicism.',
+      reply_suggestion: null,
+      quiz: {
+        question: 'What feeling does 身不由己 mainly express?',
+        options: ['A resigned acceptance that circumstances constrain your choices', 'Confidence that you control your own fate', 'Anger at being betrayed by friends'],
+        correct_index: 0,
+        explanation: 'The idiom acknowledges social constraints with a sigh — acceptance tinged with humor, not despair.'
+      }
+    }
+  },
+  {
+    id: 'breakaleg', cat: 'idiom', dir: 'en2zh', target: 'zh',
+    text: "You're on in five minutes — break a leg!",
+    card: {
+      zh: { title: 'break a leg', intro: '剧场里最"凶"的祝福：为什么台上不能直接说"祝你好运"。' },
+      en: { title: 'break a leg', intro: 'The theater\'s unluckiest blessing: why stage folk never say "good luck".' }
+    },
+    analysis: {
+      detected_language: 'en', target_language: 'zh',
+      source_attribution: '英语剧场行话',
+      translation: '你五分钟后就要上场了——祝你演出顺利！',
+      components: [
+        { name: '字面信息', survival: 10, note: '若按字面译成"摔断腿"，不仅丢失信息，还会造成惊吓。' },
+        { name: '祝愿功能', survival: 90, note: '鼓励与祝福的核心功能完整传达。' },
+        { name: '行业传统', survival: 20, note: '"以反话祝吉"的剧场背景基本丢失。' }
+      ],
+      cultural_elements: [
+        { name: '剧场迷信（theater superstition）', explanation: '西方剧场传统认为直接说 good luck 会招来厄运，因此用反话 break a leg 祝吉；类似的表演禁忌在许多文化中都存在。', importance: 'high' }
+      ],
+      untranslatables: [
+        {
+          quote: 'break a leg', literal: '摔断一条腿',
+          why_hard: '它用"说反话"来避讳：祝吉的话直接说出口会"说破"，反而带来坏运气。',
+          cultural_background: '这是西方剧场通行的迷信式祝福；常见解释与谢幕屈膝等演出传统有关，确切起源已不可考。中文戏曲行当也有类似的"说破不吉"的避讳心理。',
+          loss: '直译会让中文读者以为对方在诅咒自己；祝福的机智感和"行话归属感"全部丢失。',
+          how_to_explain: '可以解释为"演出前的行话式祝福，类似用反话讨吉利"，并注明其起源诸说不一。',
+          evidence: '部分可靠'
+        }
+      ],
+      source_reader_view: '英语读者（尤其熟悉剧场的人）会心一笑：这是行内的祝福，也是一句"你是自己人"的暗号。',
+      reader_view: '中文读者若没有解释，可能以为对方在说晦气话；解释后才能领会这种黑色幽默式的善意。',
+      reply_suggestion: null,
+      quiz: {
+        question: '在剧场里，有人对你说 "break a leg"，他的意思是？',
+        options: ['祝你演出顺利（行话式祝福）', '提醒你注意舞台安全', '跟你开玩笑，希望你摔倒'],
+        correct_index: 0,
+        explanation: 'break a leg 是剧场的反话祝福；直接说 good luck 反而被认为不吉利。'
+      }
+    }
+  },
+  {
+    id: 'per-my-last-email', cat: 'workplace', dir: 'en2zh', target: 'zh',
+    text: "Per my last email, I'm still waiting on the signed contract. Could you advise on the timeline?",
+    card: {
+      zh: { title: 'Per my last email', intro: '字面是"如前信所述"，实际是英语职场著名的"礼貌性不满"。' },
+      en: { title: 'Per my last email', intro: 'A classic of polite workplace friction — and what a literal translation hides.' }
+    },
+    analysis: {
+      detected_language: 'en', target_language: 'zh',
+      source_attribution: '英语职场邮件常见句式',
+      translation: '如前一封邮件所述，签署版合同我仍在等待。想请教一下时间表方面如何安排？',
+      components: [
+        { name: '事务信息', survival: 95, note: '催促签署的事实完整保留。' },
+        { name: '不满情绪', survival: 25, note: '"我不是说过了吗"的克制火气几乎全部蒸发。' },
+        { name: '职场语用', survival: 20, note: '英语职场"礼貌升级"的信号系统未被译出。' }
+      ],
+      cultural_elements: [
+        { name: '间接冲突管理', explanation: '英语（尤其美式）职场倾向用格式化礼貌包裹不满：有时语气越"客气"，不满信号越强。', importance: 'high' }
+      ],
+      untranslatables: [
+        {
+          quote: 'Per my last email', literal: '如我上一封邮件所述',
+          why_hard: '字面是引用前信，实际是"我已经说过一次了，你没看"的礼貌性不满。',
+          cultural_background: '这个短语在英语职场语境中已成为"被动攻击式礼貌"的标志性表达，常见于催促与追责邮件。',
+          loss: '直译后中文读者只看到中性引用，接收不到"对方已经不耐烦"的信号，可能错过修复关系的时机。',
+          how_to_explain: '相当于中文职场的"如前所述，麻烦再看一下"，但温度更低，接近"我上次已经发过了"。',
+          evidence: '部分可靠'
+        },
+        {
+          quote: 'Could you advise', literal: '能否给予指点',
+          why_hard: '看似请教，实为推进器：把"你该给我个答复"包装成请求。',
+          cultural_background: '属于英语职场间接语用：用请示句式施加行动压力，避免命令式表达。',
+          loss: '直译成"请教"会让中文读者以为对方姿态很低，误判双方关系与紧急程度。',
+          how_to_explain: '功能上等价于"麻烦给个明确时间"，只是保留了对方面子的包装。',
+          evidence: '部分可靠'
+        }
+      ],
+      source_reader_view: '英语读者（职场语境）读到的潜台词是：对方在二次催促，耐心正在耗尽，需要尽快给出实质回应。',
+      reader_view: '中文读者容易以为这是礼貌的例行跟进，低估紧迫程度，回一封同样客气却无行动的邮件。',
+      reply_suggestion: '先认账、再给行动，例如：Apologies for the delay — the signed contract is attached now and will reach you within 24 hours.（致歉 + 具体交付时间，把温度降回来）',
+      quiz: {
+        question: '对方写 "Per my last email" 最可能想表达什么？',
+        options: ['温和提醒：这事我说过一次了，请尽快处理', '单纯帮你回顾邮件历史', '询问你是否有空开会'],
+        correct_index: 0,
+        explanation: '这是英语职场常见的礼貌性催促；最佳回应是致歉并给出明确行动和时间。'
+      }
+    }
+  },
+  {
+    id: 'spill-the-tea', cat: 'internet', dir: 'en2zh', target: 'zh',
+    text: 'Okay, spill the tea — what actually happened at the party last night?',
+    card: {
+      zh: { title: 'spill the tea', intro: '一句"把茶洒了"，为何是"快跟我八卦"？网络俚语一斑。' },
+      en: { title: 'spill the tea', intro: 'Why "spilling tea" has nothing to do with beverages — internet slang decoded.' }
+    },
+    analysis: {
+      detected_language: 'en', target_language: 'zh',
+      source_attribution: '英语网络俚语',
+      translation: '好啦，快跟我八卦一下——昨晚派对上到底发生了什么？',
+      components: [
+        { name: '核心信息', survival: 95, note: '打听派对实况的意思完整。' },
+        { name: '亲昵语气', survival: 80, note: '轻松的密友感通过语气词保留大半。' },
+        { name: '俚语色彩', survival: 30, note: '"tea"的梗与社群归属感丢失。' }
+      ],
+      cultural_elements: [
+        { name: 'Spill the tea', explanation: '英语网络俚语，意为"爆料、分享八卦"；tea 指值得咀嚼的猛料，常见于社交媒体与真人秀语境。', importance: 'high' },
+        { name: '吃瓜（对照）', explanation: '中文网络用"吃瓜"形容围观八卦；与 spill the tea 视角相反——一个主动爆料，一个旁观看戏，对照可避免误译。', importance: 'medium' }
+      ],
+      untranslatables: [
+        {
+          quote: 'spill the tea', literal: '把茶洒出来',
+          why_hard: '字面是"倒茶"，实为"快讲八卦"；直译会变成一起饮料事故。',
+          cultural_background: '起源有多种说法（如美国舞会文化、真人秀节目等），确切出处已难考证；如今是社交媒体高频俚语。',
+          loss: '直译后中文读者完全无法理解；"密友间分享秘密"的兴奋感也消失了。',
+          how_to_explain: '可译为"快爆料 / 跟我八卦一下"，并说明 tea 在网络语境里指"猛料"。',
+          evidence: '部分可靠'
+        }
+      ],
+      source_reader_view: '英语读者听到的是密友式邀请：我站在你这边，快把猛料倒给我。',
+      reader_view: '中文读者若按字面理解，会以为对方在讨论喝茶，或觉得句子莫名其妙。',
+      reply_suggestion: null,
+      quiz: {
+        question: '"spill the tea" 的实际含义是？',
+        options: ['快分享八卦或内幕消息', '把茶水递给我', '提醒别人小心别洒了饮料'],
+        correct_index: 0,
+        explanation: '在网络俚语中 tea 指"猛料"，spill the tea 即"爆料"；起源说法不一，但用法已非常普遍。'
+      }
+    }
+  }
+];
+
+var LIVE_CLIENT = false;
+var LIMIT = 2000;
+
+var I18N = {
+  zh: {
+    tagline: "不止翻译语言，更帮你理解文字背后的文化、情感与语境。",
+    badgeDemo: "预置示例数据", badgeLive: "AI 实时分析",
+    yourTextTitle: "开始探索", yourTextSub: "粘贴中文或英文文本，我们帮你读懂它背后的文化。",
+    optAuto: "方向：自动（检测原文语言）", optZh: "译成中文", optEn: "译成 English",
+    startBtn: "开始解析", analyzing: "解析中…",
+    placeholderResult: "点一个探索案例，或在左侧粘贴文字——理解报告会出现在这里。",
+    limitNote: "上限 2000 字；超长输入会收到明确提示。",
+    discoverTitle: "文化探索", discoverSub: "点开一个案例，看直译到底丢了什么。",
+    cardCta: "去探索 →",
+    dirZh2En: "中文 → 英语", dirEn2Zh: "英语 → 中文",
+    catPoetry: "文学诗歌", catSociety: "社会表达", catSocial: "社交表达",
+    catWorkplace: "职场交流", catInternet: "网络文化", catIdiom: "习语行话",
+    mOrig: "原文", mOrigD: "你提交的文本，始终保留原貌。",
+    mTrans: "译文", mTransD: "目标语言的译文，力求自然、准确、保留语气。",
+    mLoss: "文化信息损耗图", mLossD: "翻译带走了什么、留下了什么，一图看清。",
+    lmKeep: "保留", lmWeak: "弱化", lmHard: "难以直译",
+    lmJump: "查看解释 →", lmJumpCount: "处",
+    lmCap: "分区依据语义成分的存活度：70 以上视为保留，40–69 视为弱化，40 以下与不可译点一并归入「难以直译」。数值为 AI 主观评估，仅供参考，不是客观测量。",
+    lmEmpty: "本次没有可分区的语义成分数据。",
+    mScene: "文化场景", mSceneD: "基于文本意象的艺术化演绎。",
+    mElems: "文化元素", mElemsD: "理解这段文字绕不开的背景。",
+    mUntrans: "不可译点 · 五问", mUntransD: "点开每一处直译缺口：原意、为何难译、文化背景、直译损失、如何解释。",
+    mPersp: "两种视角", mPerspD: "同一句话，在两种文化语境中的典型理解。",
+    mQuiz: "理解小测", mQuizD: "选一个答案，检验你的理解。",
+    mReply: "得体回复建议", mReplyD: "在此语境下，如何回应更得体。",
+    untransEmpty: "本次未检出明显的直译缺口。",
+    evReliable: "依据：可靠", evPartly: "依据：部分可靠", evLow: "依据：依据不足",
+    impHigh: "重要", impMedium: "较重要", impLow: "补充",
+    pSrcLabel: "在原文化语境中，典型理解是", pTgtLabel: "目标文化读者可能理解为",
+    pCaption: "同一文化内部差异也很大，以下是典型理解的示意，不是刻板印象。",
+    quizCorrect: "答对了！", quizWrong: "再想想，正确答案是：", quizRetry: "再试一次",
+    demoNotice: "当前是「示例模式」（未配置 AI Key）：可以体验全部预置案例，分析内容为人工预制的演示数据。配置 Key 后即可实时分析任意文本。",
+    fineDemo: "本条为人工预制的演示内容，用于展示产品形态，不代表实时 AI 输出。",
+    fineLive: "本条为 AI 实时生成：存活度是 AI 主观评估，仅供参考；依据标注反映模型对自身解释的确信度，未经外部核查。",
+    scenePreset: "艺术演绎插图 · 非历史影像", sceneLive: "视觉示意卡 · 程序生成，非 AI 生图",
+    langSwitchNote: "目标语言已更改：旧报告已清除，请重新点击「开始解析」或案例卡片。",
+    staleNote: "文本已修改：当前报告与输入不一致，请重新分析。",
+    mixedNote: "检测到中英混合文本：自动方向仅供参考；如结果方向不符，请手动选择目标语言。",
+    warnLang: "译文语言可能与目标语言不一致，请人工核对。",
+    errEmpty: "请先输入或选择一段文字。",
+    errTooLong: "文本超过 2000 字上限，请拆分后再试。",
+    errSameLang: "原文与目标语言相同：请选择另一种目标语言，或使用自动模式。",
+    errNetwork: "网络异常：请确认本地服务仍在运行（那个窗口没关），稍后重试。",
+    errAi: "AI 接口暂时不可用，请稍后重试。",
+    errJson: "AI 返回了无法解析的内容，请重试。",
+    errTimeout: "AI 处理超时：请稍后重试。",
+    errRateLimit: "请求太频繁：请稍等片刻再试。",
+    errBusy: "当前分析请求较多：请稍后重试。",
+    errTooLarge: "请求内容过大。",
+    errBadRequest: "请求格式错误，请刷新页面重试。",
+    footer: "文桥 Literary Bridge（暂定名）· 知乎黑客松 S3 参赛作品 · 限定中英双向 · 预置文本含公版作品与常见表达；演示与 AI 内容均已区分标注。"
+  },
+  en: {
+    tagline: "Beyond translation — understand the culture, emotion and context behind the words.",
+    badgeDemo: "Preset demo data", badgeLive: "Live AI analysis",
+    yourTextTitle: "Start Exploring", yourTextSub: "Paste Chinese or English text and explore the culture behind it.",
+    optAuto: "Direction: Auto (detect source)", optZh: "Into Chinese", optEn: "Into English",
+    startBtn: "Start analysis", analyzing: "Analyzing…",
+    placeholderResult: "Pick a case below, or paste text — your understanding report appears here.",
+    limitNote: "Limit: 2000 characters; longer input is rejected with a clear message.",
+    discoverTitle: "Discover", discoverSub: "Pick a case and see what literal translation leaves behind.",
+    cardCta: "Explore →",
+    dirZh2En: "Chinese → English", dirEn2Zh: "English → Chinese",
+    catPoetry: "Poetry & literature", catSociety: "Society & mindset", catSocial: "Social etiquette",
+    catWorkplace: "Workplace", catInternet: "Internet culture", catIdiom: "Idiom & jargon",
+    mOrig: "Original text", mOrigD: "The source text, kept exactly as written.",
+    mTrans: "Translation", mTransD: "A natural rendering in the target language, tone preserved.",
+    mLoss: "Cultural Loss Map", mLossD: "What translation keeps, weakens and loses — at a glance.",
+    lmKeep: "Retained", lmWeak: "Weakened", lmHard: "Hard to translate",
+    lmJump: "See explanation →", lmJumpCount: "",
+    lmCap: "Zones follow the survival estimate of each semantic component: 70+ retained, 40–69 weakened, below 40 grouped with untranslatables under 'Hard to translate'. Scores are the AI's subjective estimates, for reference only — not measurements.",
+    lmEmpty: "No semantic component data to zone this time.",
+    mScene: "Cultural scene", mSceneD: "An artistic interpretation inspired by the text.",
+    mElems: "Cultural elements", mElemsD: "Background you need to understand this text.",
+    mUntrans: "Untranslatable spots · Five questions", mUntransD: "Open each gap: the meaning, why it resists translation, its background, what is lost, and how to explain it.",
+    mPersp: "Different perspectives", mPerspD: "How the same line typically lands in each culture.",
+    mQuiz: "Test your understanding", mQuizD: "Pick an answer and check your reading.",
+    mReply: "Reply suggestion", mReplyD: "A culturally safe way to respond here.",
+    untransEmpty: "No obvious untranslatable spots found this time.",
+    evReliable: "Evidence: reliable", evPartly: "Evidence: partly reliable", evLow: "Evidence: low confidence",
+    impHigh: "Key", impMedium: "Useful", impLow: "Extra",
+    pSrcLabel: "Typical reading in the source culture", pTgtLabel: "How a target-culture reader may take it",
+    pCaption: "Cultures are diverse; these are typical readings for orientation, not stereotypes.",
+    quizCorrect: "Correct!", quizWrong: "Not quite — the correct answer is:", quizRetry: "Try again",
+    demoNotice: "Demo mode (no AI key configured): all preset cases are available; analyses are handcrafted demo data. Add a key to analyze any text live.",
+    fineDemo: "Handcrafted demo content, shown to illustrate the product — not live AI output.",
+    fineLive: "Live AI output: survival scores are the AI's subjective estimates; evidence tags reflect model confidence, not external verification.",
+    scenePreset: "Artistic illustration · Not a historical record", sceneLive: "Visual card · programmatically generated, not AI imagery",
+    langSwitchNote: "Target language changed — the old report was cleared. Press 'Start analysis' or pick a case again.",
+    staleNote: "Text changed — the current report no longer matches the input. Please analyze again.",
+    mixedNote: "Mixed Chinese-English text detected: auto direction is best-effort. If the direction looks wrong, pick the target language manually.",
+    warnLang: "The translation may not match the target language — please double-check.",
+    errEmpty: "Please enter or pick a text first.",
+    errTooLong: "Text exceeds the 2000-character limit — please split it.",
+    errSameLang: "The source text is already in the target language: pick the other language, or use Auto.",
+    errNetwork: "Network error: make sure the local server is still running, then retry.",
+    errAi: "The AI service is unavailable right now — please retry.",
+    errJson: "The AI returned something we couldn't parse — please retry.",
+    errTimeout: "The AI took too long to respond — please retry.",
+    errRateLimit: "Too many requests — please wait a moment and try again.",
+    errBusy: "The service is busy right now — please retry shortly.",
+    errTooLarge: "Request payload too large.",
+    errBadRequest: "Bad request — please refresh the page and retry.",
+    footer: "Literary Bridge (working title) · Zhihu Hackathon S3 entry · Chinese-English only · Preset texts include public-domain and common expressions; demo and AI content are clearly labeled."
+  }
+};
+
+var SCENES = {
+  yangguan: '<svg viewBox="0 0 600 220" role="img"><defs><linearGradient id="sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e2c7"/><stop offset="1" stop-color="#e2c39a"/></linearGradient></defs><rect width="600" height="220" fill="url(#sg1)"/><circle cx="470" cy="58" r="26" fill="#c07f1f" opacity="0.85"/><path d="M60 96 q8 -12 16 0 q8 -12 16 0" stroke="#7a5a3a" stroke-width="2.5" fill="none"/><path d="M110 78 q7 -10 14 0" stroke="#7a5a3a" stroke-width="2" fill="none"/><rect x="70" y="122" width="200" height="44" fill="#8a5a3b"/><rect x="146" y="86" width="28" height="36" fill="#8a5a3b"/><rect x="136" y="78" width="48" height="10" fill="#6f4630"/><rect x="0" y="164" width="600" height="56" fill="#d9b98c"/><path d="M300 176 q34 -10 68 0" stroke="#b99870" stroke-width="3" fill="none"/><path d="M380 196 q30 -8 60 0" stroke="#b99870" stroke-width="3" fill="none"/><path d="M96 166 q10 -16 20 0 q-10 10 -20 0" fill="#b4432f" opacity="0.8"/></svg>',
+  neijuan: '<svg viewBox="0 0 600 220" role="img"><rect width="600" height="220" fill="#f6e8dd"/><circle cx="300" cy="104" r="58" fill="none" stroke="#b4432f" stroke-width="9" opacity="0.9"/><circle cx="300" cy="104" r="34" fill="none" stroke="#c07f1f" stroke-width="7" opacity="0.75"/><circle cx="300" cy="104" r="14" fill="none" stroke="#837663" stroke-width="5"/><polygon points="300,18 316,46 284,46" fill="#b4432f"/><rect x="60" y="180" width="120" height="12" rx="6" fill="#837663" opacity="0.5"/><rect x="420" y="180" width="120" height="12" rx="6" fill="#837663" opacity="0.5"/></svg>',
+  gaitian: '<svg viewBox="0 0 600 220" role="img"><rect width="600" height="220" fill="#f9efe0"/><rect x="60" y="150" width="480" height="16" rx="8" fill="#a5714a"/><ellipse cx="200" cy="146" rx="56" ry="14" fill="#fffdf7" stroke="#c9bda6"/><ellipse cx="360" cy="146" rx="56" ry="14" fill="#fffdf7" stroke="#c9bda6"/><path d="M180 128 q6 -16 0 -28 M212 130 q6 -14 0 -26" stroke="#c9bda6" stroke-width="3" fill="none"/><circle cx="490" cy="70" r="34" fill="none" stroke="#b4432f" stroke-width="4" stroke-dasharray="7 6"/><path d="M490 70 L490 48 M490 70 L506 78" stroke="#b4432f" stroke-width="4"/><text x="478" y="130" font-size="34" fill="#b4432f" font-family="Georgia">?</text></svg>',
+  jianghu: '<svg viewBox="0 0 600 220" role="img"><defs><linearGradient id="sg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7efec"/><stop offset="1" stop-color="#cfe0dd"/></linearGradient></defs><rect width="600" height="220" fill="url(#sg4)"/><polygon points="0,150 130,60 260,150" fill="#5b8a84" opacity="0.75"/><polygon points="180,150 330,40 480,150" fill="#2f6f6a" opacity="0.85"/><polygon points="380,150 500,76 600,150" fill="#5b8a84" opacity="0.7"/><path d="M0 176 q150 -18 300 0 q150 18 300 0 L600 220 L0 220 Z" fill="#9fc3bd" opacity="0.8"/><rect x="286" y="150" width="6" height="52" rx="3" transform="rotate(38 289 176)" fill="#837663"/></svg>',
+  breakaleg: '<svg viewBox="0 0 600 220" role="img"><rect width="600" height="220" fill="#f3e6e3"/><path d="M0 0 q80 90 150 6 L150 0 Z" fill="#b4432f"/><path d="M600 0 q-80 90 -150 6 L450 0 Z" fill="#b4432f"/><path d="M0 0 q150 60 300 0 q150 60 300 0 L600 0 Z" fill="#8f2f1f" opacity="0.85"/><rect x="60" y="168" width="480" height="14" rx="7" fill="#a5714a"/><circle cx="250" cy="118" r="34" fill="#fffdf7" stroke="#c9bda6" stroke-width="3"/><path d="M236 124 q14 14 28 0" stroke="#2a241f" stroke-width="3" fill="none"/><circle cx="250" cy="106" r="4" fill="#2a241f"/><circle cx="264" cy="106" r="4" fill="#2a241f"/><circle cx="360" cy="118" r="34" fill="#2a241f"/><path d="M346 130 q14 -14 28 0" stroke="#fffdf7" stroke-width="3" fill="none"/><circle cx="346" cy="106" r="4" fill="#fffdf7"/><circle cx="374" cy="106" r="4" fill="#fffdf7"/><polygon points="470,60 476,76 492,76 479,86 484,102 470,92 456,102 461,86 448,76 464,76" fill="#c07f1f"/></svg>',
+  "per-my-last-email": '<svg viewBox="0 0 600 220" role="img"><rect width="600" height="220" fill="#eef1ee"/><rect x="150" y="70" width="300" height="96" rx="10" fill="#fffdf7" stroke="#837663" stroke-width="3"/><path d="M150 78 L300 140 L450 78" fill="none" stroke="#837663" stroke-width="3"/><circle cx="460" cy="64" r="40" fill="#fffdf7" stroke="#b4432f" stroke-width="4"/><path d="M460 64 L460 38 M460 64 L478 72" stroke="#b4432f" stroke-width="4"/><circle cx="205" cy="196" r="5" fill="#837663"/><circle cx="230" cy="196" r="5" fill="#837663"/><circle cx="255" cy="196" r="5" fill="#837663"/></svg>',
+  "spill-the-tea": '<svg viewBox="0 0 600 220" role="img"><rect width="600" height="220" fill="#f7ece2"/><path d="M210 96 L390 96 L378 176 L222 176 Z" fill="#fffdf7" stroke="#a5714a" stroke-width="3"/><ellipse cx="300" cy="96" rx="90" ry="16" fill="#e8d5ae" stroke="#a5714a" stroke-width="3"/><path d="M390 112 q46 4 40 34 q-5 24 -44 18" fill="none" stroke="#a5714a" stroke-width="6"/><circle cx="240" cy="58" r="7" fill="#b4432f"/><circle cx="300" cy="42" r="9" fill="#c07f1f"/><circle cx="358" cy="58" r="7" fill="#b4432f"/><rect x="430" y="46" width="110" height="52" rx="14" fill="#fffdf7" stroke="#2f6f6a" stroke-width="3"/><path d="M446 98 l-10 18 l26 -18 Z" fill="#fffdf7" stroke="#2f6f6a" stroke-width="3"/><text x="462" y="84" font-size="30" fill="#2f6f6a" font-family="Georgia">!?</text></svg>'
+};
+
+var state = { uiLang: 'zh', target: 'auto', exampleId: null, last: null, lastText: '', lastUsedAuto: false, busy: false };
+var badge = document.getElementById('badge');
+var ta = document.getElementById('input');
+var btn = document.getElementById('go');
+var sel = document.getElementById('target');
+var result = document.getElementById('result');
+var cardsEl = document.getElementById('cards');
+var count = document.getElementById('count');
+
+function t(k){ var d = I18N[state.uiLang] || I18N.zh; return d[k] || I18N.zh[k] || k; }
+function esc(x){ return String(x == null ? '' : x)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function applyI18n(){
+  var nodes = document.querySelectorAll('[data-i18n]');
+  for (var i = 0; i < nodes.length; i++){
+    nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
+  }
+  ta.placeholder = t('yourTextSub');
+  document.title = state.uiLang === 'en' ? 'Literary Bridge' : '文桥 Literary Bridge';
+  renderCards(); updateCount();
+  if (state.last) renderResult();
+}
+
+function catLabel(k){ return t('cat' + k.charAt(0).toUpperCase() + k.slice(1)); }
+function dirLabel(src, tgt){
+  if (!src || !tgt) return '';
+  return t(src === 'zh' ? 'dirZh2En' : 'dirEn2Zh');
+}
+function evTag(tok){
+  var cls = tok === '可靠' ? 'ok' : (tok === '部分可靠' ? 'mid' : 'low');
+  var lab = tok === '可靠' ? t('evReliable') : (tok === '部分可靠' ? t('evPartly') : t('evLow'));
+  return ' <span class="tag ' + cls + '">' + esc(lab) + '</span>';
+}
+function impTag(imp){
+  var k = imp === 'high' ? 'impHigh' : (imp === 'low' ? 'impLow' : 'impMedium');
+  var cls = imp === 'high' ? 'high' : (imp === 'low' ? 'low' : 'medium');
+  return '<span class="imp ' + cls + '">' + esc(t(k)) + '</span>';
+}
+
+function renderCards(){
+  var html = '';
+  for (var i = 0; i < EX.length; i++){
+    var e = EX[i];
+    var meta = (e.card && (e.card[state.uiLang] || e.card.zh)) || {};
+    html += '<div class="card case" data-id="' + esc(e.id) + '">' +
+      '<div class="cat">' + esc(catLabel(e.cat)) + '</div>' +
+      '<h3>' + esc(meta.title || '') + '</h3>' +
+      '<p>' + esc(meta.intro || '') + '</p>' +
+      '<span class="dir">' + esc(dirLabel(e.dir === 'zh2en' ? 'zh' : 'en', e.target)) + '</span>' +
+      '<span class="cta">' + esc(t('cardCta')) + '</span></div>';
+  }
+  cardsEl.innerHTML = html;
+}
+
+function markActive(){
+  var cs = cardsEl.querySelectorAll('.case');
+  for (var i = 0; i < cs.length; i++){
+    cs[i].style.borderColor = (cs[i].getAttribute('data-id') === state.exampleId) ? 'var(--accent)' : '';
+  }
+}
+
+function updateCount(){ count.textContent = ta.value.length + ' / ' + LIMIT; }
+
+function setBadge(mode){
+  badge.className = 'badge ' + (mode === 'live' ? 'live' : 'demo');
+  badge.textContent = mode === 'live' ? t('badgeLive') : t('badgeDemo');
+}
+
+function showErr(msg){
+  result.innerHTML = '<div class="card err"><b>' + esc(state.uiLang === 'en' ? 'Error' : '出错了') + '</b><p>' + esc(msg) + '</p></div>';
+}
+
+function showInfo(msg){
+  result.innerHTML = '<div class="card info"><p>' + esc(msg) + '</p></div>';
+}
+
+function clientMixed(text){
+  var cjk = (String(text).match(/[\u3400-\u4dbf\u4e00-\u9fff]/g) || []).length;
+  var lat = (String(text).match(/[A-Za-z]/g) || []).length;
+  return cjk > 0 && lat > 0 && cjk < lat * 2 && lat < cjk * 2;
+}
+
+function sceneHTML(a, exId){
+  var cap, svg;
+  if (exId && SCENES[exId]) { svg = SCENES[exId]; cap = t('scenePreset'); }
+  else {
+    var excerpt = String(state.lastText || '').replace(/\s+/g, ' ').slice(0, 60);
+    svg = '<svg viewBox="0 0 600 220" role="img"><defs><linearGradient id="sgx" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#f6f1e7"/><stop offset="1" stop-color="#e6dbc6"/></linearGradient></defs>' +
+      '<rect width="600" height="220" fill="url(#sgx)"/>' +
+      '<text x="60" y="120" font-size="88" fill="#c9bda6" font-family="Georgia">\u201C</text>' +
+      '<text x="120" y="118" font-size="19" fill="#2a241f" font-family="Georgia,\u2019Songti SC\u2019,serif">' + esc(excerpt) + '</text></svg>';
+    cap = t('sceneLive');
+  }
+  return '<div class="scene">' + svg + '</div><div class="scenecap">' + esc(cap) + '</div>';
+}
+
+/* v0.4 文化信息损耗图：按存活度分三区，难以直译区附可跳转的五问入口 */
+function lossMapHTML(a){
+  var comps = a.components || [];
+  var keep = [], weak = [], hard = [];
+  for (var i = 0; i < comps.length; i++){
+    var c = comps[i];
+    var v = Math.max(0, Math.min(100, Math.round(Number(c.survival) || 0)));
+    var item = { name: c.name, v: v, note: c.note || '' };
+    if (v >= 70) keep.push(item);
+    else if (v >= 40) weak.push(item);
+    else hard.push(item);
+  }
+  var un = a.untranslatables || [];
+  if (!keep.length && !weak.length && !hard.length && !un.length){
+    return '<p class="meta">' + esc(t('lmEmpty')) + '</p>';
+  }
+  function zone(cls, dot, label, items){
+    if (!items.length) return '';
+    var h = '<div class="lm-zone ' + cls + '"><div class="lm-head"><span class="lm-dot ' + dot + '"></span>' +
+      esc(label) + ' · ' + items.length + '</div>';
+    for (var i = 0; i < items.length; i++){
+      h += '<div class="lm-item"><b>' + esc(items[i].name) + '</b>' +
+        (items[i].v != null ? '<span class="pct">' + items[i].v + '%</span>' : '') +
+        (items[i].note ? '<div class="note">' + esc(items[i].note) + '</div>' : '') + '</div>';
+    }
+    return h + '</div>';
+  }
+  var html = '<div class="lossmap">' +
+    zone('zh-keep', 'keep', t('lmKeep'), keep) +
+    zone('zh-weak', 'weak', t('lmWeak'), weak) +
+    zone('zh-hard', 'hard', t('lmHard'), hard.map(function(x){ return { name: x.name, v: null, note: x.note }; })) +
+    '</div>';
+  if (un.length){
+    html += '<div style="margin-top:10px">';
+    for (var k = 0; k < un.length; k++){
+      html += '<button type="button" class="lm-jump" data-gap="' + k + '">「' + esc(un[k].quote) + '」 ' +
+        esc(t('lmJump')) + '</button> ';
+    }
+    html += '</div>';
+  }
+  html += '<div class="lm-cap">' + esc(t('lmCap')) + '</div>';
+  return html;
+}
+
+function bindLossJumps(){
+  var jumps = result.querySelectorAll('.lm-jump');
+  for (var i = 0; i < jumps.length; i++){
+    jumps[i].addEventListener('click', function(ev){
+      var idx = ev.currentTarget.getAttribute('data-gap');
+      var target = document.getElementById('gap-' + idx);
+      if (target){
+        target.open = true;
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
+}
+
+function quizHTML(a){
+  var q = a.quiz;
+  if (!q || !Array.isArray(q.options) || q.options.length < 2) return '';
+  var html = '<div id="quizbox">';
+  for (var i = 0; i < q.options.length; i++){
+    html += '<button type="button" class="quizopt" data-i="' + i + '">' + esc(q.options[i]) + '</button>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function bindQuiz(a){
+  var box = document.getElementById('quizbox');
+  if (!box || !a.quiz) return;
+  var opts = box.querySelectorAll('.quizopt');
+  for (var i = 0; i < opts.length; i++){
+    opts[i].addEventListener('click', function(ev){
+      var idx = Number(ev.currentTarget.getAttribute('data-i'));
+      var q = a.quiz;
+      for (var j = 0; j < opts.length; j++){
+        opts[j].disabled = true;
+        if (j === q.correct_index) opts[j].className = 'quizopt correct';
+        else if (j === idx) opts[j].className = 'quizopt wrong';
+      }
+      var ok = idx === q.correct_index;
+      var extra = '<div class="verdict ' + (ok ? 'ok">' + esc(t('quizCorrect')) : 'no">' + esc(t('quizWrong')) + esc(q.options[q.correct_index])) + '</div>' +
+        (q.explanation ? '<div class="qexp">' + esc(q.explanation) + '</div>' : '') +
+        '<button type="button" class="retry" id="retrybtn">' + esc(t('quizRetry')) + '</button>';
+      box.insertAdjacentHTML('afterend', extra);
+      var rb = document.getElementById('retrybtn');
+      if (rb) rb.addEventListener('click', function(){ renderResult(); });
+    });
+  }
+}
+
+function renderResult(){
+  if (!state.last) return;
+  var a = state.last.analysis || {};
+  var html = '';
+
+  html += '<section class="card mod"><h2>' + esc(t('mOrig')) + '</h2><p class="mdesc">' + esc(t('mOrigD')) + '</p>' +
+    '<div class="serif orig">' + esc(state.lastText) + '</div>' +
+    '<p class="meta" style="margin-top:8px">' + esc(dirLabel(a.detected_language, a.target_language)) + '</p>' +
+    (state.lastUsedAuto && clientMixed(state.lastText)
+      ? '<p class="meta" style="color:#8a5a10">' + esc(t('mixedNote')) + '</p>' : '') + '</section>';
+
+  html += '<section class="card mod"><h2>' + esc(t('mTrans')) + '</h2><p class="mdesc">' + esc(t('mTransD')) + '</p>' +
+    '<div class="serif">' + esc(a.translation || '') + '</div>' +
+    (a.translation_language_warning
+      ? '<p class="meta" style="margin-top:8px;color:#8a5a10">' + esc(t('warnLang')) + '</p>' : '') +
+    (a.source_attribution ? '<p class="meta" style="margin-top:8px">' + esc(a.source_attribution) + '</p>' : '') + '</section>';
+
+  html += '<section class="card mod"><h2>' + esc(t('mLoss')) + '</h2><p class="mdesc">' + esc(t('mLossD')) + '</p>' +
+    lossMapHTML(a) + '</section>';
+
+  html += '<section class="card mod"><h2>' + esc(t('mScene')) + '</h2><p class="mdesc">' + esc(t('mSceneD')) + '</p>' +
+    sceneHTML(a, state.exampleId) + '</section>';
+
+  if (a.cultural_elements && a.cultural_elements.length){
+    html += '<section class="card mod"><h2>' + esc(t('mElems')) + '</h2><p class="mdesc">' + esc(t('mElemsD')) + '</p>';
+    for (var i = 0; i < a.cultural_elements.length; i++){
+      var ce = a.cultural_elements[i];
+      html += '<div class="ce"><b>' + esc(ce.name) + '</b>' + impTag(ce.importance) +
+        '<p>' + esc(ce.explanation) + '</p></div>';
+    }
+    html += '</section>';
+  }
+
+  html += '<section class="card mod"><h2>' + esc(t('mUntrans')) + '</h2><p class="mdesc">' + esc(t('mUntransD')) + '</p>';
+  if (a.untranslatables && a.untranslatables.length){
+    for (var k = 0; k < a.untranslatables.length; k++){
+      var u = a.untranslatables[k];
+      html += '<details class="gap" id="gap-' + k + '"><summary><span class="gap-quote">「' + esc(u.quote) + '」</span>' +
+        '<span class="gap-hint">→</span></summary><div class="gap-body"><dl>' +
+        '<dt>' + esc(state.uiLang === 'en' ? 'Literal reading' : '字面直译') + '</dt><dd>' + esc(u.literal) + evTag(u.evidence) + '</dd>' +
+        '<dt>' + esc(state.uiLang === 'en' ? 'Why it resists translation' : '为什么难译') + '</dt><dd>' + esc(u.why_hard) + '</dd>' +
+        '<dt>' + esc(state.uiLang === 'en' ? 'Cultural background' : '文化背景') + '</dt><dd>' + esc(u.cultural_background) + '</dd>' +
+        '<dt>' + esc(state.uiLang === 'en' ? 'What literal translation loses' : '直译会损失什么') + '</dt><dd>' + esc(u.loss) + '</dd>' +
+        '<dt>' + esc(state.uiLang === 'en' ? 'How to explain it' : '如何向对方解释') + '</dt><dd>' + esc(u.how_to_explain) + '</dd>' +
+        '</dl></div></details>';
+    }
+  } else {
+    html += '<p class="meta">' + esc(t('untransEmpty')) + '</p>';
+  }
+  html += '</section>';
+
+  if (a.source_reader_view || a.reader_view){
+    html += '<section class="card mod"><h2>' + esc(t('mPersp')) + '</h2><p class="mdesc">' + esc(t('mPerspD')) + '</p>' +
+      '<div class="persp">' +
+      (a.source_reader_view ? '<div class="pblock"><h4>' + esc(t('pSrcLabel')) + '</h4><p>' + esc(a.source_reader_view) + '</p></div>' : '') +
+      (a.reader_view ? '<div class="pblock"><h4>' + esc(t('pTgtLabel')) + '</h4><p>' + esc(a.reader_view) + '</p></div>' : '') +
+      '</div><div class="pcap">' + esc(t('pCaption')) + '</div></section>';
+  }
+
+  if (a.quiz){
+    html += '<section class="card mod"><h2>' + esc(t('mQuiz')) + '</h2><p class="mdesc">' + esc(t('mQuizD')) + '</p>' +
+      '<p style="font-size:14px;margin:0 0 4px">' + esc(a.quiz.question) + '</p>' + quizHTML(a) + '</section>';
+  }
+
+  if (a.reply_suggestion){
+    html += '<section class="card mod reply"><h2>' + esc(t('mReply')) + '</h2><p class="mdesc">' + esc(t('mReplyD')) + '</p>' +
+      '<p style="margin:0">' + esc(a.reply_suggestion) + '</p></section>';
+  }
+
+  html += '<div class="fine">' + esc(state.last.mode === 'live' ? t('fineLive') : t('fineDemo')) + '</div>';
+  result.innerHTML = html;
+
+  bindLossJumps();
+  bindQuiz(a);
+}
+
+function findExample(){
+  if (state.exampleId){
+    for (var j = 0; j < EX.length; j++){
+      if (EX[j].id === state.exampleId) return EX[j];
+    }
+  }
+  var text = ta.value.trim();
+  for (var k = 0; k < EX.length; k++){
+    if (EX[k].text === text) return EX[k];
+  }
+  return null;
+}
+
+var ERR_MAP = {
+  EMPTY_INPUT: 'errEmpty', TOO_LONG: 'errTooLong', SAME_LANGUAGE: 'errSameLang',
+  PAYLOAD_TOO_LARGE: 'errTooLarge', RATE_LIMITED: 'errRateLimit', BUSY: 'errBusy',
+  BAD_REQUEST: 'errBadRequest', NETWORK: 'errNetwork',
+  AI_FAILED: 'errAi', AI_TIMEOUT: 'errTimeout', AI_BAD_JSON: 'errJson'
+};
+
+function analyze(){
+  if (state.busy) return;
+
+  var text = ta.value.trim();
+  if (!text){ showErr(t('errEmpty')); return; }
+  if (text.length > LIMIT){ showErr(t('errTooLong')); return; }
+
+  if (!LIVE_CLIENT){
+    var hit = findExample();
+    if (hit){
+      if (state.target !== 'auto' && state.target !== hit.target){
+        showErr(t('errSameLang')); return;
+      }
+      state.last = { mode: 'demo', analysis: hit.analysis };
+      state.lastText = hit.text;
+      state.lastUsedAuto = false;
+      renderResult(); markActive();
+      return;
+    }
+    showInfo(t('demoNotice'));
+    return;
+  }
+
+  state.busy = true;
+  state.lastUsedAuto = (state.target === 'auto');
+  btn.disabled = true; btn.textContent = t('analyzing');
+  result.innerHTML = '<div class="card loading">' + esc(t('analyzing')) + '</div>';
+  fetch('/api/analyze', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: text, target: state.target, exampleId: state.exampleId || '' })
+  })
+  .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+  .then(function(o){
+    state.busy = false;
+    btn.disabled = false; btn.textContent = t('startBtn');
+    var j = o.j || {};
+    if (j.mode === 'error'){
+      showErr(t(ERR_MAP[j.code] || 'errAi'));
+      return;
+    }
+    if (j.demoOnly){ showInfo(t('demoNotice')); return; }
+    if (!j.analysis){ showErr(t('errJson')); return; }
+    state.last = j;
+    state.lastText = text;
+    var tgt = j.analysis.target_language;
+    if (tgt === 'zh' || tgt === 'en'){
+      if (state.uiLang !== tgt){ state.uiLang = tgt; applyI18n(); return; }
+    }
+    renderResult(); markActive();
+  })
+  .catch(function(){
+    state.busy = false;
+    btn.disabled = false; btn.textContent = t('startBtn');
+    showErr(t('errNetwork'));
+  });
+}
+
+btn.addEventListener('click', analyze);
+
+ta.addEventListener('input', function(){
+  state.exampleId = null; markActive(); updateCount();
+  if (state.last && ta.value.trim() !== state.lastText){
+    state.last = null;
+    showInfo(t('staleNote'));
+  }
+});
+
+sel.addEventListener('change', function(){
+  state.target = sel.value;
+  state.exampleId = null;
+  if (sel.value === 'zh' || sel.value === 'en'){
+    state.uiLang = sel.value;
+  }
+  state.last = null;
+  applyI18n();
+  markActive();
+  showInfo(t('langSwitchNote'));
+});
+
+cardsEl.addEventListener('click', function(ev){
+  var card = ev.target.closest ? ev.target.closest('.case') : null;
+  if (!card) return;
+  var id = card.getAttribute('data-id');
+  for (var i = 0; i < EX.length; i++){
+    if (EX[i].id === id){
+      state.exampleId = id;
+      ta.value = EX[i].text;
+      state.target = EX[i].target;
+      sel.value = EX[i].target;
+      state.uiLang = EX[i].target;
+      applyI18n(); markActive(); updateCount();
+      analyze();
+      return;
+    }
+  }
+});
+
+applyI18n();
+fetch('/api/health').then(function(r){ return r.json(); }).then(function(j){
+  LIVE_CLIENT = (j.mode === 'live');
+  setBadge(LIVE_CLIENT ? 'live' : 'demo');
+}).catch(function(){ setBadge('demo'); });
+</script>
+</body>
+</html>
